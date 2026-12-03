@@ -110,7 +110,17 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
   .app{padding:0 12px 100px}.topbar{margin:0 -12px 13px;padding:17px 15px 16px;border-radius:0 0 20px 20px}.topline{align-items:flex-start}.brand strong{font-size:14px}.mark{width:34px;height:34px}.top-actions button{padding:8px 10px;font-size:10px}.topbar h1{margin-top:19px;font-size:27px}.topbar p{font-size:12px}.notice{font-size:11px;padding:11px 12px}.tabs{top:4px;gap:4px;padding:4px}.tab{font-size:11px;padding:9px 3px;min-height:42px}.card{border-radius:15px}.card-head{padding:15px 15px 12px}.card-body{padding:15px}.grid,.plan-grid{grid-template-columns:1fr;gap:11px}.plan-grid .field.full{grid-column:auto}.score-banner{padding:14px 15px}.score-banner .score{font-size:33px}.factor{grid-template-columns:minmax(0,1fr) 145px 38px;gap:7px;padding:11px 0}.factor-title{font-size:11px}.factor-note{font-size:9px}.factor select,.factor input{font-size:11px;height:37px}.point{font-size:10px;min-width:34px}.factor-list{padding:0 11px}.factor-group summary{padding:12px;font-size:12px}.result-list{grid-template-columns:1fr}.result-item.full{grid-column:auto}.top-actions{gap:5px}.mobile-sticky{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:10px}.mobile-sticky .mini-score{font-size:11px;color:#61736d;font-weight:700}.mobile-sticky .mini-score strong{display:block;color:var(--brand);font-size:17px}.mobile-sticky .btn{min-height:40px;padding:9px 13px}.review-box{padding:12px}
 }
 @media print{
-  body{background:#fff}.print-meta{display:block;margin:8px 0 14px;padding:10px 12px;border:1px solid #bbb;font-size:12px}.print-meta strong{margin-right:5px}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #164b46;border-radius:0;padding:10px 0}.topbar p,.brand small{color:#555}.top-actions,.tabs,.mobile-sticky,.action-row,.notice{display:none!important}.view{display:block!important;break-inside:avoid}.card,.score-banner{box-shadow:none;break-inside:avoid}.factor-group{break-inside:avoid}.factor-group:not([open]) .factor-list{display:block}.factor-group summary:after{display:none}.disclaimer{color:#333}.app{max-width:none;padding:0}.topbar h1{margin-top:8px}
+  body{background:#fff;overflow:visible!important}.print-meta{display:block;margin:8px 0 14px;padding:10px 12px;border:1px solid #bbb;font-size:12px}.print-meta strong{margin-right:5px}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #164b46;border-radius:0;padding:10px 0}.topbar p,.brand small{color:#555}.top-actions,.tabs,.mobile-sticky,.action-row,.notice{display:none!important}.view{display:none!important;break-inside:auto}.card,.score-banner{box-shadow:none;break-inside:auto}.factor-group{break-inside:avoid}.factor-group:not([open]) .factor-list{display:block}.factor-group summary:after{display:none}.disclaimer{color:#333}.app{max-width:none;padding:0}.topbar h1{margin-top:8px}
+  body.printing #view-2005,body.printing #view-2013{display:none!important}
+  body.printing.print-2005 #view-2005{display:block!important}
+  body.printing.print-2013 #view-2013{display:block!important}
+  body.printing .print-meta{display:block!important}
+  body.printing #adviceModal[hidden],body.printing:not(.print-with-advice) #adviceModal{display:none!important}
+  body.printing.print-with-advice #adviceModal:not([hidden]){position:static!important;inset:auto!important;display:block!important;width:100%;height:auto;min-height:0;padding:0!important;margin:18px 0 0;background:#fff!important;backdrop-filter:none!important;box-shadow:none!important;break-before:auto;break-inside:auto}
+  body.printing #adviceModal .modal-card{position:static!important;width:100%;max-width:none;max-height:none;height:auto;overflow:visible!important;margin:0;box-shadow:none;border:0;border-radius:0;background:#fff;break-inside:auto}
+  body.printing #adviceModal .modal-head{position:static!important;top:auto;border-bottom:2px solid #164b46;padding:12px 0;background:#fff}
+  body.printing #adviceModal .modal-content{padding:12px 0;background:#fff}
+  body.printing #adviceModal .modal-close,body.printing #adviceModal .modal-actions,body.printing #adviceModal .patient-name-field,body.printing #adviceModal #modalPrintMeta{display:none!important}
 }
 
 .modal[hidden]{display:none!important}
@@ -135,14 +145,6 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
  .modal-content{padding:14px 16px 20px}
  .modal-content .context-grid{grid-template-columns:1fr;gap:10px}
  .modal-head h2{font-size:17px}
-}
-@media print{
- body.print-advice>.app{display:none!important}
- body.print-advice>#adviceModal{position:static;display:block!important;background:#fff;padding:0}
- body.print-advice .modal-card{width:100%;max-height:none;overflow:visible;box-shadow:none;border-radius:0}
- body.print-advice .modal-head{position:static;border-bottom:2px solid #164b46}
- body.print-advice .modal-close,body.print-advice .modal-actions,body.print-advice .patient-name-field{display:none!important}
- body.print-advice .modal-content{padding:12px 0}
 }
 
 </style>
@@ -720,15 +722,42 @@ $('clear05').addEventListener('click',()=>{if(confirm('Limpar as respostas do Ca
 $('clear13').addEventListener('click',()=>{if(confirm('Limpar as respostas do Caprini 2013?')){resetPrefix('2013');updateAll()}});
 function localDate(){return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short'}).format(new Date())}
 function askPatientName(){return window.prompt('Nome do paciente para constar na impressão (opcional):','')}
+function completedAssessments(){
+ const completed=[];
+ if(last05.valid&&reviewed05)completed.push('2005');
+ if(last13.valid&&reviewed13)completed.push('2013');
+ return completed;
+}
+function clearPrintMode(){
+ document.body.classList.remove('printing','print-2005','print-2013','print-with-advice');
+ document.body.style.overflow=adviceOpen?'hidden':'';
+}
+window.addEventListener('afterprint',clearPrintMode);
+function startPrint(name=''){
+ const completed=completedAssessments();
+ if(completed.length===0){
+  const hasValid05=last05.valid,hasValid13=last13.valid;
+  const msg=(hasValid05||hasValid13)
+   ?'Antes de imprimir, confirme a caixa “Revisei todos os fatores” na avaliação que deseja incluir.'
+   :'Preencha os campos essenciais de pelo menos uma versão do Caprini e corrija os dados pendentes ou inválidos antes de imprimir.';
+  window.alert(msg);return;
+ }
+ $('pagePrintName').textContent=(name||'').trim()||'Não informado';
+ $('pagePrintDate').textContent=localDate();
+ $('modalPrintName').textContent=(name||'').trim()||'Não informado';
+ $('modalPrintDate').textContent=localDate();
+ document.body.classList.remove('printing','print-2005','print-2013','print-with-advice');
+ document.body.classList.add('printing',...completed.map(model=>'print-'+model));
+ // A janela de orientações, quando aberta para uma avaliação incluída, é impressa ao final, em fluxo normal.
+ if(adviceOpen&&completed.includes(adviceModel))document.body.classList.add('print-with-advice');
+ window.requestAnimationFrame(()=>window.print());
+}
 $('printBtn').addEventListener('click',()=>{
  const name=askPatientName();if(name===null)return;
- $('pagePrintName').textContent=name.trim()||'Não informado';$('pagePrintDate').textContent=localDate();
- window.print();
+ startPrint(name);
 });
 $('printAdvice').addEventListener('click',()=>{
- const name=($('patientName').value||'').trim();
- $('modalPrintName').textContent=name||'Não informado';$('modalPrintDate').textContent=localDate();
- document.body.classList.add('print-advice');window.print();setTimeout(()=>document.body.classList.remove('print-advice'),800);
+ startPrint(($('patientName').value||'').trim());
 });
 $('copyAdvice').addEventListener('click',async()=>{
  const text=getAdviceSummary();
