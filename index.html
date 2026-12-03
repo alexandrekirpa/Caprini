@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d3a">
+<meta name="description" content="Calculadora local dos escores Caprini 2005 e 2013 e apoio à profilaxia de TEV, baseada na planilha fornecida.">
+<title>Caprini | Avaliação de TEV</title>
+<style>
+:root{
+  --ink:#172b2b;--muted:#637474;--line:#dce7e4;--paper:#f4f8f6;--card:#fff;
+  --brand:#164b46;--brand2:#1e6b61;--mint:#e9f4ef;--amber:#fff4dc;--amber-ink:#885b10;
+  --red:#fff0ed;--red-ink:#a13f30;--blue:#edf4fb;--blue-ink:#295b82;
+  --shadow:0 10px 28px rgba(17,55,49,.07);--radius:18px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:980px;margin:0 auto;padding:0 16px 44px}
+.topbar{margin:0 -16px 18px;padding:22px 20px 18px;background:linear-gradient(128deg,#103b37,#1c5c53);color:#fff;border-radius:0 0 24px 24px;box-shadow:0 12px 26px rgba(12,52,46,.14)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:940px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:38px;height:38px;border:1px solid rgba(255,255,255,.25);border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:17px;background:rgba(255,255,255,.1)}
+.brand small{display:block;color:#c6dfd8;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.brand strong{display:block;font-size:16px;letter-spacing:-.02em}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.top-actions button{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:white;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:700}
+.topbar h1{max-width:940px;margin:23px auto 4px;font-size:clamp(25px,5vw,34px);letter-spacing:-.04em;line-height:1.08}
+.topbar p{max-width:940px;margin:7px auto 0;color:#d2e5df;font-size:13px}
+.notice{max-width:940px;margin:0 auto 14px;padding:12px 14px;border:1px solid #d7e6df;background:#f0f7f3;border-radius:14px;color:#375c53;font-size:12px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px;background:#e8efec;border:1px solid #dce7e3;border-radius:15px;margin:0 0 16px;position:sticky;top:6px;z-index:20;box-shadow:0 4px 14px rgba(17,55,49,.06)}
+.tab{border:0;background:transparent;color:#5e706c;border-radius:11px;padding:11px 8px;font-size:13px;font-weight:750;min-height:44px}
+.tab[aria-selected="true"]{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(18,61,58,.09)}
+.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.card-head{padding:17px 18px 13px;border-bottom:1px solid #edf2f0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-head h2,.card-head h3{font-size:16px;margin:0;letter-spacing:-.02em}
+.card-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.card-body{padding:17px 18px}
+.eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--brand2);font-weight:800;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field label,.field-label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
+input[type=number],select{width:100%;height:45px;border:1px solid #ccd9d5;border-radius:11px;background:#fff;color:var(--ink);padding:0 12px;outline:none}
+input:focus,select:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(30,107,97,.12)}
+input::placeholder{color:#9aa9a5}
+select:disabled,input:disabled{background:#f1f5f3;color:#879690}
+.conditional{display:none}.conditional.show{display:block}
+.score-banner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(110deg,#f0f7f3,#fff);border:1px solid #d7e7df;border-radius:17px;margin-bottom:14px}
+.score-banner .label{font-size:12px;color:#56716a;font-weight:750}
+.score-banner .score{font-size:36px;line-height:1;font-weight:850;color:#164b46;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.score-banner .score em{font-size:13px;font-style:normal;color:#678079;font-weight:700;letter-spacing:0;margin-left:4px}
+.score-meta{text-align:right}
+.status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:99px;background:#eef3f1;color:#5d706b;font-size:10px;font-weight:800;letter-spacing:.02em}
+.status.good{background:#e2f3e9;color:#276747}.status.warn{background:var(--amber);color:var(--amber-ink)}.status.bad{background:var(--red);color:var(--red-ink)}
+.score-meta small{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+.factor-group{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden;background:#fff}
+.factor-group summary{padding:13px 15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fbf9;font-weight:800;font-size:13px;cursor:pointer}
+.factor-group summary::-webkit-details-marker{display:none}
+.factor-group summary:after{content:'+';font-size:18px;color:var(--brand2);font-weight:500}
+.factor-group[open] summary:after{content:'−'}
+.group-count{color:#71817c;font-size:10px;font-weight:650}
+.factor-list{padding:0 14px}
+.factor{display:grid;grid-template-columns:minmax(0,1fr) 156px 44px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eef2f0}
+.factor:first-child{border-top:0}
+.factor-title{font-weight:700;font-size:12px;line-height:1.35}
+.factor-note{color:var(--muted);font-size:10px;line-height:1.35;margin-top:4px}
+ .factor select,.factor input{height:38px;font-size:12px;padding:0 8px}
+.binary-choice{display:flex;gap:5px;justify-content:flex-end;align-items:center}
+.binary-option{display:inline-flex;align-items:center;gap:4px;border:1px solid #d5e0dc;border-radius:9px;padding:7px 8px;background:#fff;color:#61736d;font-size:11px;font-weight:750;cursor:pointer;min-height:36px}
+.binary-option input{width:15px;height:15px;margin:0;accent-color:var(--brand)}
+.binary-option:has(input:checked){background:#e6f3ed;border-color:#91b9a7;color:#205d49}
+.print-meta{display:none}
+.point{justify-self:end;color:#74837e;background:#f0f3f1;border-radius:8px;min-width:37px;text-align:center;padding:6px 5px;font-size:11px;font-weight:850}.point.active{color:#276747;background:#e2f3e9}
+.review-box{padding:14px 16px;border:1px solid #d6e3de;border-radius:14px;background:#f6faf8;display:flex;gap:12px;align-items:flex-start}
+.review-box input{width:19px;height:19px;accent-color:var(--brand);margin:1px 0 0}
+.review-box strong{display:block;font-size:13px}.review-box span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.section-label{font-size:12px;color:var(--brand);font-weight:850;text-transform:uppercase;letter-spacing:.08em;margin:3px 0 10px}
+.help{font-size:11px;color:var(--muted);margin:0 0 12px}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-size:12px;font-weight:800;min-height:42px}
+.btn-primary{background:var(--brand);color:white}.btn-secondary{background:#edf4f1;color:var(--brand)}.btn-outline{background:white;color:var(--brand);border:1px solid #cedbd6}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.plan-grid .field.full{grid-column:1/-1}
+.result-intro{padding:15px 16px;background:#f1f7f4;border:1px solid #d9e8e0;border-radius:14px;margin-bottom:13px}
+.result-intro .kicker{font-size:10px;color:#56766a;text-transform:uppercase;letter-spacing:.12em;font-weight:850}
+.result-intro h3{margin:4px 0;font-size:18px;letter-spacing:-.03em;color:#164b46}
+.result-intro p{margin:0;font-size:12px;color:#5d726a}
+.result-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-item{border:1px solid var(--line);border-radius:13px;padding:12px 13px;min-width:0}
+.result-item.full{grid-column:1/-1}
+.result-item .rlabel{font-size:10px;color:#72827d;text-transform:uppercase;letter-spacing:.09em;font-weight:850}
+.result-item .rvalue{font-size:13px;font-weight:650;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
+.result-item.empty .rvalue{font-weight:500;color:#82918b}
+.result-item.additional{background:var(--mint);border-color:#cfe3d8}
+.alert{padding:12px 14px;border-radius:12px;font-size:12px;margin-bottom:12px;border:1px solid transparent}
+.alert.info{background:var(--blue);border-color:#d8e7f3;color:var(--blue-ink)}
+.alert.warn{background:var(--amber);border-color:#f0dfb4;color:var(--amber-ink)}
+.alert.danger{background:var(--red);border-color:#f1d1cb;color:var(--red-ink)}
+.sources details{border-top:1px solid var(--line)}.sources summary{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:800;list-style:none}.sources summary::-webkit-details-marker{display:none}
+.source-list{padding:0 18px 16px;margin:0;list-style:none}.source-list li{padding:9px 0;border-top:1px solid #eef2f0;font-size:11px;color:var(--muted)}.source-list a{color:#236b60;font-weight:750;text-decoration:none}.source-list a:hover{text-decoration:underline}
+.disclaimer{font-size:10px;color:#71817c;line-height:1.5;margin:14px 3px 0}
+.footer{text-align:center;color:#82918b;font-size:10px;padding:14px 0 0}
+.mobile-sticky{display:none}
+@media(max-width:640px){
+  .app{padding:0 12px 100px}.topbar{margin:0 -12px 13px;padding:17px 15px 16px;border-radius:0 0 20px 20px}.topline{align-items:flex-start}.brand strong{font-size:14px}.mark{width:34px;height:34px}.top-actions button{padding:8px 10px;font-size:10px}.topbar h1{margin-top:19px;font-size:27px}.topbar p{font-size:12px}.notice{font-size:11px;padding:11px 12px}.tabs{top:4px;gap:4px;padding:4px}.tab{font-size:11px;padding:9px 3px;min-height:42px}.card{border-radius:15px}.card-head{padding:15px 15px 12px}.card-body{padding:15px}.grid,.plan-grid{grid-template-columns:1fr;gap:11px}.plan-grid .field.full{grid-column:auto}.score-banner{padding:14px 15px}.score-banner .score{font-size:33px}.factor{grid-template-columns:minmax(0,1fr) 145px 38px;gap:7px;padding:11px 0}.factor-title{font-size:11px}.factor-note{font-size:9px}.factor select,.factor input{font-size:11px;height:37px}.point{font-size:10px;min-width:34px}.factor-list{padding:0 11px}.factor-group summary{padding:12px;font-size:12px}.result-list{grid-template-columns:1fr}.result-item.full{grid-column:auto}.top-actions{gap:5px}.mobile-sticky{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:10px}.mobile-sticky .mini-score{font-size:11px;color:#61736d;font-weight:700}.mobile-sticky .mini-score strong{display:block;color:var(--brand);font-size:17px}.mobile-sticky .btn{min-height:40px;padding:9px 13px}.review-box{padding:12px}
+}
+@media print{
+  body{background:#fff;overflow:visible!important}.print-meta{display:block;margin:8px 0 14px;padding:10px 12px;border:1px solid #bbb;font-size:12px}.print-meta strong{margin-right:5px}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #164b46;border-radius:0;padding:10px 0}.topbar p,.brand small{color:#555}.top-actions,.tabs,.mobile-sticky,.action-row,.notice{display:none!important}.view{display:none!important;break-inside:auto}.card,.score-banner{box-shadow:none;break-inside:auto}.factor-group{break-inside:avoid}.factor-group:not([open]) .factor-list{display:block}.factor-group summary:after{display:none}.disclaimer{color:#333}.app{max-width:none;padding:0}.topbar h1{margin-top:8px}
+  body.printing #view-2005,body.printing #view-2013{display:none!important}
+  body.printing.print-2005 #view-2005{display:block!important}
+  body.printing.print-2013 #view-2013{display:block!important}
+  body.printing .print-meta{display:block!important}
+  body.printing #adviceModal[hidden],body.printing:not(.print-with-advice) #adviceModal{display:none!important}
+  body.printing.print-with-advice #adviceModal:not([hidden]){position:static!important;inset:auto!important;display:block!important;width:100%;height:auto;min-height:0;padding:0!important;margin:18px 0 0;background:#fff!important;backdrop-filter:none!important;box-shadow:none!important;break-before:auto;break-inside:auto}
+  body.printing #adviceModal .modal-card{position:static!important;width:100%;max-width:none;max-height:none;height:auto;overflow:visible!important;margin:0;box-shadow:none;border:0;border-radius:0;background:#fff;break-inside:auto}
+  body.printing #adviceModal .modal-head{position:static!important;top:auto;border-bottom:2px solid #164b46;padding:12px 0;background:#fff}
+  body.printing #adviceModal .modal-content{padding:12px 0;background:#fff}
+  body.printing #adviceModal .modal-close,body.printing #adviceModal .modal-actions,body.printing #adviceModal .patient-name-field,body.printing #adviceModal #modalPrintMeta{display:none!important}
+}
+
+.modal[hidden]{display:none!important}
+.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,31,29,.62);backdrop-filter:blur(5px)}
+.modal-card{width:min(760px,100%);max-height:min(92dvh,900px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.26);overscroll-behavior:contain}
+.modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 19px;background:#fff;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:19px;letter-spacing:-.03em;color:var(--brand)}
+.modal-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.modal-close{flex:0 0 auto;width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:#f7faf8;color:var(--brand);font-size:22px;line-height:1}
+.modal-content{padding:16px 19px 19px}
+.modal-content .context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modal-section-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--brand2);font-weight:850;margin:0 0 11px}
+.modal-divider{border:0;border-top:1px solid var(--line);margin:17px 0}
+.modal-result{margin-top:16px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.result-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.modal-result .result-list{margin-top:12px}
+@media(max-width:640px){
+ .modal{padding:0;align-items:flex-end}
+ .modal-card{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .modal-head{padding:15px 16px}
+ .modal-content{padding:14px 16px 20px}
+ .modal-content .context-grid{grid-template-columns:1fr;gap:10px}
+ .modal-head h2{font-size:17px}
+}
+
+
+
+/* Impressão: a janela de orientação deixa de ser sobreposta e passa a compor
+   o documento em fluxo normal, depois das avaliações selecionadas. */
+@media print {
+  @page { margin: 12mm; }
+  body.printing #adviceModal:not([hidden]) {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 18px 0 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    align-items: initial !important;
+    justify-content: initial !important;
+    break-before: auto !important;
+    break-inside: auto !important;
+  }
+  body.printing #adviceModal .modal-card {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    break-inside: auto !important;
+  }
+  body.printing #adviceModal .modal-head {
+    position: static !important;
+    top: auto !important;
+    padding: 12px 0 !important;
+    border-bottom: 2px solid #164b46 !important;
+    background: #fff !important;
+  }
+  body.printing #adviceModal .modal-content {
+    padding: 12px 0 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body.printing #adviceModal .modal-close,
+  body.printing #adviceModal .modal-actions,
+  body.printing #adviceModal .patient-name-field,
+  body.printing #adviceModal #modalPrintMeta {
+    display: none !important;
+  }
+  body.printing:not(.print-with-advice) #adviceModal,
+  body.printing #adviceModal[hidden] {
+    display: none !important;
+  }
+  body.printing .view { display: none !important; }
+  body.printing.print-2005 #view-2005 { display: block !important; }
+  body.printing.print-2013 #view-2013 { display: block !important; }
+  body.printing .factor-group:not([open]) .factor-list { display: block !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topline">
+      <div class="brand"><div class="mark">C</div><div><small>Ferramenta clínica</small><strong>Caprini · TEV</strong></div></div>
+      <div class="top-actions">
+        <button type="button" id="printBtn">Imprimir</button>
+        <button type="button" id="resetBtn">Nova avaliação</button>
+      </div>
+    </div>
+    <h1>Avaliação de risco tromboembólico</h1>
+    <p>Duas versões independentes · Apoio à decisão de profilaxia</p>
+  </header>
+
+  <div class="print-meta" id="pagePrintMeta"><strong>Paciente:</strong><span id="pagePrintName">Não informado</span><br><strong>Data da avaliação:</strong><span id="pagePrintDate"></span></div>
+  <div class="notice"><strong>Privacidade:</strong> os cálculos são realizados localmente neste dispositivo. A página não envia nem grava dados do paciente em servidor.</div>
+
+  <nav class="tabs" role="tablist" aria-label="Versão do escore Caprini">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="view-2005" data-tab="2005">Caprini 2005</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="view-2013" data-tab="2013">Caprini 2013</button>
+  </nav>
+
+  <section class="view active" id="view-2005" role="tabpanel">
+    <div class="score-banner" aria-live="polite">
+      <div><div class="label">Escore Caprini 2005</div><div class="score" id="score05">— <em>pontos</em></div></div>
+      <div class="score-meta"><span class="status warn" id="status05">Dados pendentes</span><small id="substatus05">Preencha os dados essenciais</small></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="eyebrow">Etapa 1</div><h2>Idade, IMC, cirurgia e mobilidade</h2><p>Campos essenciais para o cálculo.</p></div></div>
+      <div class="card-body">
+        <div class="grid">
+          <div class="field"><label for="p05_age">Idade (anos)</label><input id="p05_age" type="number" min="18" max="120" step="1" placeholder="Ex.: 64" inputmode="numeric"></div>
+          <div class="field"><label for="p05_bmi">IMC (kg/m²)</label><input id="p05_bmi" type="number" min="1" max="200" step="0.1" placeholder="Ex.: 27,5" inputmode="decimal"></div>
+          <div class="field"><label for="p05_surgery">Tipo de procedimento avaliado</label><select id="p05_surgery"><option value="">Selecione</option><option>Nenhuma</option><option>Outra cirurgia</option><option>Artroscopia</option><option>Prótese quadril/joelho</option></select></div>
+          <div class="field conditional" id="p05_duration_wrap"><label for="p05_duration">Duração da cirurgia (min)</label><input id="p05_duration" type="number" min="1" max="1440" step="1" placeholder="Minutos" inputmode="numeric"><div class="hint">Obrigatório para “Outra cirurgia”. Cirurgia menor: menos de 45 min; maior: ≥45 min.</div></div>
+          <div class="field conditional" id="p05_prosthesis_wrap"><label for="p05_prosthesis">Número de próteses de quadril/joelho</label><input id="p05_prosthesis" type="number" min="0" max="1" step="1" value="0" inputmode="numeric"><div class="hint">A artroplastia eletiva planejada pontua 5 pontos.</div></div>
+          <div class="field"><label for="p05_mobility">Mobilidade atual</label><select id="p05_mobility"><option value="">Selecione</option><option>Normal</option><option>Repouso clínico</option><option>Restrição &gt;72 h</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Fatores clínicos e antecedentes</div>
+    <p class="help">Selecione “Sim” quando o fator estiver presente. Campos em branco contribuem zero, conforme a planilha; confirme a revisão ao final.</p>
+    <div id="factors05"></div>
+    <div class="review-box"><input id="review05" type="checkbox"><label for="review05"><strong>Revisei todos os fatores do Caprini 2005</strong><span>Confirme somente após verificar cada item, inclusive os campos deixados em branco. Alterar qualquer resposta reabre a revisão.</span></label></div>
+    <div class="action-row"><button class="btn btn-primary open-advice" type="button" data-model="2005">Ver orientações de profilaxia</button><button class="btn btn-secondary" type="button" id="clear05">Limpar Caprini 2005</button></div>
+  </section>
+
+  <section class="view" id="view-2013" role="tabpanel">
+    <div class="score-banner" aria-live="polite">
+      <div><div class="label">Escore Caprini 2013</div><div class="score" id="score13">— <em>pontos</em></div></div>
+      <div class="score-meta"><span class="status warn" id="status13">Dados pendentes</span><small id="substatus13">Preencha os dados essenciais</small></div>
+    </div>
+    <div class="alert info">Esta aba calcula e interpreta exclusivamente o Caprini 2013. A orientação usa as categorias próprias desta versão: 0–1, 2, 3–4 e ≥5 pontos.</div>
+    <div class="card">
+      <div class="card-head"><div><div class="eyebrow">Etapa 1</div><h2>Idade, IMC, cirurgia e mobilidade</h2><p>Critérios específicos da versão de 2013.</p></div></div>
+      <div class="card-body">
+        <div class="grid">
+          <div class="field"><label for="p13_age">Idade (anos)</label><input id="p13_age" type="number" min="18" max="120" step="1" placeholder="Ex.: 64" inputmode="numeric"></div>
+          <div class="field"><label for="p13_bmi">IMC (kg/m²)</label><input id="p13_bmi" type="number" min="1" max="200" step="0.1" placeholder="Ex.: 27,5" inputmode="decimal"></div>
+          <div class="field"><label for="p13_surgery">Tipo de procedimento avaliado</label><select id="p13_surgery"><option value="">Selecione</option><option>Nenhuma</option><option>Outra cirurgia</option><option>Artroscopia</option><option>Prótese quadril/joelho</option></select></div>
+          <div class="field conditional" id="p13_duration_wrap"><label for="p13_duration">Duração da cirurgia (min)</label><input id="p13_duration" type="number" min="1" max="1440" step="1" placeholder="Minutos" inputmode="numeric"><div class="hint">Inclua o tempo de anestesia. Acima de 120 min soma mais 1 ponto.</div></div>
+          <div class="field conditional" id="p13_exact45_wrap"><label for="p13_exact45">Categoria para 45 min exatos</label><select id="p13_exact45"><option value="">Selecione</option><option>Menor</option><option>Maior</option></select><div class="hint">Só é necessário quando a duração for exatamente 45 minutos.</div></div>
+          <div class="field conditional" id="p13_prosthesis_wrap"><label for="p13_prosthesis">Número de próteses/procedimentos de quadril ou joelho</label><input id="p13_prosthesis" type="number" min="0" max="20" step="1" value="0" inputmode="numeric"><div class="hint">Artroplastias bilaterais ou em etapas somam 5 pontos por procedimento.</div></div>
+          <div class="field"><label for="p13_mobility">Restrição de mobilidade atual ou recente</label><select id="p13_mobility"><option value="">Selecione</option><option>Normal</option><option>Menos de 72 h</option><option>72 h ou mais</option></select><div class="hint">Considere restrição real de marcha no último mês.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Fatores clínicos e antecedentes</div>
+    <p class="help">Nos fatores com contagem, informe o número de diagnósticos, episódios ou marcadores independentes.</p>
+    <div id="factors13"></div>
+    <div class="review-box"><input id="review13" type="checkbox"><label for="review13"><strong>Revisei todos os fatores do Caprini 2013</strong><span>Campos em branco nos itens binários contribuem zero; confirme a revisão depois de checar todos os itens.</span></label></div>
+    <div class="action-row"><button class="btn btn-primary open-advice" type="button" data-model="2013">Ver orientações de profilaxia</button><button class="btn btn-secondary" type="button" id="clear13">Limpar Caprini 2013</button></div>
+  </section>
+
+  <div class="card sources" style="margin-top:16px">
+    <details>
+      <summary>Referências e critérios usados nas orientações</summary>
+      <ul class="source-list">
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3278061/" target="_blank" rel="noopener">CHEST 2012 / AT9</a> — estratificação e profilaxia em pacientes cirúrgicos.</li>
+        <li><a href="https://doi.org/10.1161/CIR.0000000000000769" target="_blank" rel="noopener">Caprini 2005 reproduzido pela AHA</a> — fatores e pontuação da versão de 2005.</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4505816/" target="_blank" rel="noopener">Pannucci et al.</a> — operacionalização do tempo operatório.</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6714938/" target="_blank" rel="noopener">Cronin et al., 2019</a> — preenchimento do Caprini 2013.</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9783939/" target="_blank" rel="noopener">Revisão sistemática, 2022</a> — categorias de risco utilizadas nas versões revisadas do Caprini: 0–1, 2, 3–4 e ≥5.</li>
+        <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK616080/" target="_blank" rel="noopener">StatPearls, atualização de 2025</a> — síntese de categorias e opções de profilaxia para o Caprini 2013.</li>
+        <li><a href="https://www.nice.org.uk/guidance/ng89/chapter/recommendations" target="_blank" rel="noopener">NICE NG89</a> — profilaxia após cirurgia e consideração de extensão até 28 dias após cirurgia abdominal oncológica maior.</li>
+        <li><a href="https://ascopubs.org/doi/full/10.1200/JCO.19.01461" target="_blank" rel="noopener">ASCO</a> — profilaxia estendida após cirurgia abdominal/pélvica oncológica de alto risco.</li>
+        <li><a href="https://doi.org/10.1136/rapm-2024-105766" target="_blank" rel="noopener">ASRA 2025</a> — segurança de anticoagulantes e anestesia neuraxial.</li>
+        <li><a href="https://www.plasticsurgery.org/documents/Health-Policy/Resources/2023-vte-prevention-hospitalized-patients.pdf" target="_blank" rel="noopener">ASPS 2023</a> — prevenção de TEV em cirurgia plástica.</li>
+      </ul>
+    </details>
+  </div>
+
+  <p class="disclaimer"><strong>AVISO LEGAL E CLÍNICO:</strong> O autor desta calculadora não assume responsabilidade clínica ou jurídica por decisões, condutas ou desfechos decorrentes do uso desta ferramenta. Esta versão é preliminar e encontra-se em fase de testes. Todos os resultados, cálculos, critérios e informações devem ser conferidos e validados pelo profissional responsável, à luz das fontes originais, do contexto clínico, dos protocolos institucionais e do julgamento médico. A ferramenta não substitui avaliação médica nem protocolos assistenciais.</p>
+  <div class="footer">Calculadora local · Não armazena dados de pacientes</div>
+
+  <div class="modal" id="adviceModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="adviceTitle">
+      <div class="modal-head">
+        <div><div class="eyebrow" id="adviceKicker">Orientação individualizada</div><h2 id="adviceTitle">Profilaxia de TEV</h2><p id="adviceSubtitle">Resultado baseado no escore selecionado.</p></div>
+        <button type="button" class="modal-close" id="closeAdvice" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-content">
+        <div class="print-meta" id="modalPrintMeta"><strong>Paciente:</strong><span id="modalPrintName">Não informado</span><br><strong>Data da avaliação:</strong><span id="modalPrintDate"></span></div>
+        <div class="field patient-name-field"><label for="patientName">Nome do paciente (opcional, para impressão)</label><input id="patientName" type="text" maxlength="160" placeholder="Digite o nome do paciente" autocomplete="off"></div>
+        <div id="adviceContext"></div>
+        <div class="modal-result" id="adviceResult" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="button" id="copyAdvice">Copiar orientação</button>
+          <button class="btn btn-outline" type="button" id="printAdvice">Imprimir</button>
+          <button class="btn btn-secondary" type="button" id="closeAdviceBottom">Fechar</button>
+        </div>
+        <p class="result-note">A recomendação é um apoio à decisão. Avalie o risco hemorrágico, função renal, peso, procedimento, mobilidade, contraindicações e plano anestésico. O escore isolado não substitui protocolo institucional ou julgamento clínico.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-sticky"><div class="mini-score"><span id="miniLabel">Caprini 2005</span><strong id="miniScore">— pontos</strong></div><button class="btn btn-primary" type="button" id="mobileAdvice">Ver orientações</button></div>
+
+
+
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const binary = (key, label, points, note='') => ({key,label,points,note,type:'binary'});
+const count = (key, label, points, note='') => ({key,label,points,note,type:'count'});
+
+const groups05 = [
+ {title:'Fatores de 1 ponto',items:[
+  binary('varicose','Varizes',1,'Telangiectasias isoladas não entram neste item.'),
+  binary('edema','Edema atual de membros inferiores',1,'Um ou ambos os membros. Investigue edema recente se houver suspeita de TVP.'),
+  binary('priorSurgery','Cirurgia maior prévia no último mês',1,'Procedimento distinto da cirurgia que está sendo avaliada.'),
+  binary('ibd','Doença inflamatória intestinal',1,'Retocolite ulcerativa ou doença de Crohn.'),
+  binary('mi','Infarto agudo do miocárdio',1),
+  binary('chf','Insuficiência cardíaca congestiva',1,'Evento no último mês.'),
+  binary('sepsis','Sepse',1,'Evento no último mês.'),
+  binary('lungDisease','Doença pulmonar grave, incluindo pneumonia',1,'Evento no último mês.'),
+  binary('abnormalLung','Função pulmonar anormal',1,'Por exemplo, DPOC.'),
+  binary('hormone','Anticoncepcional oral ou reposição hormonal',1,'Uso atual.'),
+  binary('pregnancy','Gestação ou puerpério no último mês',1),
+  binary('obstetric','História obstétrica pertinente',1,'Natimorto sem explicação, abortamento espontâneo recorrente, prematuridade com toxemia ou restrição do crescimento fetal.'),
+  binary('other1','Outro fator previsto no formulário de 2005',1,'Pontue apenas se o fator tiver sido identificado e documentado pelo médico.')
+ ]},
+ {title:'Fatores de 2 pontos',items:[
+  binary('malignancy','Neoplasia maligna atual ou prévia',2),
+  binary('cast','Imobilização em gesso',2,'No último mês.'),
+  binary('centralLine','Acesso venoso central',2)
+ ]},
+ {title:'Fatores de 3 pontos',items:[
+  binary('priorVte','História pessoal de TVP ou embolia pulmonar',3),
+  binary('familyThrombosis','História familiar de trombose',3),
+  binary('factorV','Fator V Leiden positivo',3),
+  binary('prothrombin','Mutação da protrombina 20210A',3),
+  binary('lupus','Anticoagulante lúpico positivo',3),
+  binary('anticardiolipin','Anticorpos anticardiolipina elevados',3),
+  binary('homocysteine','Homocisteína elevada',3),
+  binary('hit','Trombocitopenia induzida por heparina (HIT)',3,'Sinalize contraindicação à heparina na aba Profilaxia.'),
+  binary('otherThrombophilia','Outra trombofilia congênita ou adquirida',3,'Use para fator distinto dos já pontuados.')
+ ]},
+ {title:'Fatores de 5 pontos',items:[
+  binary('fracture','Fratura de quadril, pelve ou perna',5,'No último mês.'),
+  binary('stroke','AVC recente',5,'No último mês.'),
+  binary('polytrauma','Politrauma recente',5,'No último mês.'),
+  binary('spinal','Lesão medular aguda com paralisia',5,'No último mês.')
+ ]}
+];
+const groups13 = [
+ {title:'Fatores de 1 ponto',items:[
+  binary('varicose','Varizes visíveis',1,'Veias salientes ao exame. Exclua telangiectasias isoladas e varizes já removidas.'),
+  binary('edema','Edema atual de membros inferiores',1,'Um ou ambos os membros.'),
+  binary('priorSurgery','Cirurgia maior prévia no último mês',1,'Cirurgia anterior >45 min. Distinga da cirurgia avaliada.'),
+  binary('ibd','Doença inflamatória intestinal',1,'Retocolite ou Crohn, ativos ou inativos.'),
+  binary('mi','Infarto agudo do miocárdio',1,'Evento no último mês.'),
+  binary('chf','Insuficiência cardíaca congestiva',1,'Evento no último mês ou em tratamento atual.'),
+  binary('infection','Infecção grave, incluindo pneumonia',1,'Atual ou no último mês, com internação e antibiótico IV. Inclui sepse.'),
+  count('lungCount','Doenças pulmonares que atendem ao modelo',1,'Conte cada diagnóstico distinto elegível, como DPOC ou doença intersticial. Exclua asma.'),
+  binary('hormone','Anticoncepcional estrogênico ou terapia hormonal',1,'Uso atual. Confira terapia de reposição e fármacos como tamoxifeno no guia clínico.'),
+  binary('pregnancy','Gestação ou puerpério no último mês',1),
+  binary('obstetric','História obstétrica pertinente',1,'Natimorto inexplicado, ≥3 abortamentos, prematuridade com pré-eclâmpsia ou restrição do crescimento fetal.'),
+  binary('smoking','Tabagismo ou inalação de fumaça ou vapor',1,'No último mês. Inclui tabaco, cannabis inalada e vape.'),
+  binary('insulin','Diabetes tratado com insulina',1,'Atual ou no último mês.'),
+  binary('chemo','Quimioterapia',1,'Atual ou no último mês. O guia inclui determinados tratamentos imunossupressores, como metotrexato.'),
+  binary('transfusion','Transfusão de sangue',1,'Uma ou mais transfusões no período contam um ponto. Atual ou no último mês.')
+ ]},
+ {title:'Fatores de 2 pontos',items:[
+  count('malignancyCount','Neoplasias malignas atuais ou prévias',2,'Conte cada diagnóstico elegível. Inclua melanoma e exclua câncer cutâneo não melanoma.'),
+  binary('cast','Gesso ou órtese não removível',2,'Limitação relevante da mobilidade da perna no último mês.'),
+  binary('centralLine','Acesso venoso central, PICC ou port',2,'Atual ou no último mês.')
+ ]},
+ {title:'Fatores de 3 pontos',items:[
+  count('priorVteCount','Episódios prévios de TVP, EP ou TVS',3,'Conte episódios independentes. TVP e EP simultâneas constituem um episódio.'),
+  binary('familyThrombosis','História familiar de trombose venosa',3,'Investigue parentes de primeiro a terceiro grau.'),
+  count('hereditaryCount','Marcadores hereditários de trombofilia',3,'Conte cada marcador pessoal ou familiar comprovado. Exclua marcador familiar se o paciente teve teste negativo para ele.'),
+  binary('acquiredThrombophilia','Trombofilia adquirida',3,'Inclui síndrome antifosfolípide, HIT, hiper-homocisteinemia e doenças mieloproliferativas. A planilha segue a tabela clínica para HIV; evite duplicar o fator.')
+ ]},
+ {title:'Fatores de 5 pontos',items:[
+  binary('fracture','Fratura de quadril, pelve ou perna',5,'Atual ou no último mês.'),
+  binary('trauma','Trauma grave',5,'Atual ou no último mês.'),
+  binary('spinal','Lesão medular com paralisia',5,'Atual ou no último mês.'),
+  binary('stroke','AVC recente',5,'Atual ou no último mês. O formulário de apoio dos autores também menciona AIT.')
+ ]}
+];
+
+function renderGroups(groups, target, prefix){
+ const root=$(target);
+ groups.forEach((group,idx)=>{
+  const details=document.createElement('details');details.className='factor-group';details.open=idx===0;
+  const summary=document.createElement('summary');
+  const title=document.createElement('span');title.textContent=group.title;
+  const countLabel=document.createElement('span');countLabel.className='group-count';countLabel.textContent=group.items.length+' itens';
+  summary.append(title,countLabel);details.append(summary);
+  const list=document.createElement('div');list.className='factor-list';
+  group.items.forEach(item=>{
+   const row=document.createElement('div');row.className='factor';
+   const description=document.createElement('div');
+   const name=document.createElement('div');name.className='factor-title';name.textContent=item.label;
+   description.append(name);
+   if(item.note){const note=document.createElement('div');note.className='factor-note';note.textContent=item.note;description.append(note)}
+   let control;
+   if(item.type==='binary'){
+    control=document.createElement('div');control.className='binary-choice';control.id=prefix+'_'+item.key;control.dataset.binary='true';control.setAttribute('role','group');control.setAttribute('aria-label',item.label);
+    [['Sim','Sim'],['Não','Não']].forEach(([v,t])=>{const lab=document.createElement('label');lab.className='binary-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=v;cb.dataset.binaryValue=v;cb.checked=(v==='Não');cb.setAttribute('aria-label',item.label+' — '+t);const span=document.createElement('span');span.textContent=t;lab.append(cb,span);control.append(lab)});
+   }else{
+    control=document.createElement('input');control.type='number';control.id=prefix+'_'+item.key;control.min='0';control.step='1';control.value='0';control.inputMode='numeric';control.setAttribute('aria-label',item.label);
+   }
+   const points=document.createElement('div');points.className='point';points.dataset.inputId=control.id;points.dataset.weight=String(item.points);points.dataset.kind=item.type;points.textContent='0';points.setAttribute('aria-label','Pontos atribuídos');
+   row.append(description,control,points);list.append(row);
+  });
+  details.append(list);root.append(details);
+ });
+}
+renderGroups(groups05,'factors05','p05');
+renderGroups(groups13,'factors13','p13');
+
+function val(id){return $(id).value}
+function num(id){const raw=val(id);if(raw==='')return null;const n=Number(raw);return Number.isFinite(n)?n:null}
+function isInt(n){return Number.isInteger(n)}
+function boolVal(prefix,key){const el=$(prefix+'_'+key);return !!el&&el.querySelector('input[data-binary-value="Sim"]')?.checked===true}
+function countVal(prefix,key){const n=num(prefix+'_'+key);return n===null?0:n}
+function getBase(prefix){
+ const age=num(prefix+'_age'),bmi=num(prefix+'_bmi'),surgery=val(prefix+'_surgery'),mobility=val(prefix+'_mobility');
+ const errors=[];let points=0;const breakdown=[];
+ if(age===null||!isInt(age)||age<18||age>120)errors.push('Idade: informe um número inteiro entre 18 e 120.');
+ else {const p=age>=75?3:age>=61?2:age>=41?1:0;points+=p;breakdown.push(['Idade',p]);}
+ if(bmi===null||bmi<1||bmi>200)errors.push('IMC: informe um valor entre 1 e 200 kg/m².');
+ else {const p=prefix==='p05'?(bmi>25?1:0):((bmi>25?1:0)+(bmi>40?1:0));points+=p;breakdown.push(['IMC',p]);}
+ if(!surgery)errors.push('Selecione o tipo de procedimento.');
+ if(!mobility)errors.push('Selecione a condição de mobilidade.');
+ return {age,bmi,surgery,mobility,errors,points,breakdown};
+}
+function calculate05(){
+ const b=getBase('p05');let {points,errors,breakdown}=b;
+ if(b.surgery==='Nenhuma'||b.surgery==='Prótese quadril/joelho'){
+  if(b.surgery==='Prótese quadril/joelho'){
+   const n=num('p05_prosthesis');
+   if(n===null||!isInt(n)||n<0||n>1||n===0)errors.push('Número de próteses: para este procedimento, informe 1.');
+   else {const p=5*n;points+=p;breakdown.push(['Prótese de quadril/joelho',p]);}
+  }
+ }else if(b.surgery==='Artroscopia'){
+  points+=2;breakdown.push(['Artroscopia',2]);
+ }else if(b.surgery==='Outra cirurgia'){
+  const d=num('p05_duration');
+  if(d===null||!isInt(d)||d<1||d>1440)errors.push('Duração: informe um número inteiro entre 1 e 1.440 minutos.');
+  else {const p=d>=45?2:1;points+=p;breakdown.push(['Outra cirurgia ('+d+' min)',p]);}
+ }
+ if(b.mobility){const p=b.mobility==='Normal'?0:b.mobility==='Repouso clínico'?1:2;points+=p;breakdown.push(['Mobilidade',p]);}
+ groups05.flatMap(g=>g.items).forEach(it=>{const p=boolVal('p05',it.key)?it.points:0;points+=p;if(p)breakdown.push([it.label,p]);});
+ return {points,errors,breakdown,valid:errors.length===0};
+}
+function calculate13(){
+ const b=getBase('p13');let {points,errors,breakdown}=b;
+ if(b.bmi!==null&&b.bmi>=1&&b.bmi<=200){const add=b.bmi>40?1:0;if(add){points+=add;breakdown.push(['IMC >40 (ponto adicional)',add]);}}
+ if(b.surgery==='Nenhuma'||b.surgery==='Prótese quadril/joelho'){
+  if(b.surgery==='Prótese quadril/joelho'){
+   const n=num('p13_prosthesis');
+   if(n===null||!isInt(n)||n<0||n>20||n===0)errors.push('Número de artroplastias: informe um inteiro entre 1 e 20.');
+   else {const p=5*n;points+=p;breakdown.push(['Prótese de quadril/joelho ('+n+')',p]);}
+  }
+ }else if(b.surgery==='Outra cirurgia'||b.surgery==='Artroscopia'){
+  const d=num('p13_duration');
+  if(d===null||!isInt(d)||d<1||d>1440)errors.push('Duração: informe um número inteiro entre 1 e 1.440 minutos.');
+  else if(d===45){const cat=val('p13_exact45');if(!cat)errors.push('Para 45 minutos exatos, selecione cirurgia menor ou maior.');else{const p=cat==='Menor'?1:2;points+=p;breakdown.push(['Cirurgia de 45 min ('+cat.toLowerCase()+')',p]);}}
+  else {const p=d<45?1:2+(d>120?1:0);points+=p;breakdown.push(['Cirurgia ('+d+' min)',p]);}
+ }
+ if(b.mobility){const p=b.mobility==='Normal'?0:b.mobility==='Menos de 72 h'?1:2;points+=p;breakdown.push(['Restrição de mobilidade',p]);}
+ groups13.flatMap(g=>g.items).forEach(it=>{
+  const raw=val('p13_'+it.key);let p=0;
+  if(it.type==='binary')p=raw==='Sim'?it.points:0;
+  else {const n=countVal('p13',it.key);if(!Number.isInteger(n)||n<0){errors.push('Informe uma contagem inteira válida em: '+it.label+'.');return;}p=n*it.points;}
+  points+=p;if(p)breakdown.push([it.label,p]);
+ });
+ return {points,errors,breakdown,valid:errors.length===0};
+}
+
+let reviewed05=false,reviewed13=false;
+let last05=calculate05(),last13=calculate13();
+function setStatus(prefix,result,reviewed){
+ const scoreEl=$(prefix==='p05'?'score05':'score13'),statusEl=$(prefix==='p05'?'status05':'status13'),subEl=$(prefix==='p05'?'substatus05':'substatus13');
+ scoreEl.innerHTML=result.valid?`${result.points} <em>pontos</em>`:'— <em>pontos</em>';
+ statusEl.className='status '+(!result.valid?'bad':reviewed?'good':'warn');
+ statusEl.textContent=!result.valid?'Dados pendentes ou inválidos':reviewed?'Revisado':'Provisório';
+ subEl.textContent=!result.valid?result.errors[0]:reviewed?'Revisão confirmada':`Pontuação calculada · ${result.breakdown.length} contribuição(ões)`;
+}
+function refreshFactorPoints(prefix,groups){
+ groups.flatMap(g=>g.items).forEach(it=>{
+  const badge=document.querySelector(`[data-input-id="${prefix}_${it.key}"]`);if(!badge)return;
+  const input=$(prefix+'_'+it.key);
+  const assigned=it.type==='binary'?(input.querySelector('input[data-binary-value="Sim"]')?.checked?it.points:0):(Math.max(0,Number(input.value)||0)*it.points);
+  badge.textContent=assigned>0?'+'+assigned:'0';badge.classList.toggle('active',assigned>0);
+ });
+}
+function updateAll(){
+ refreshFactorPoints('p05',groups05);refreshFactorPoints('p13',groups13);
+ last05=calculate05();last13=calculate13();
+ if(!last05.valid)reviewed05=false;if(!last13.valid)reviewed13=false;
+ $('review05').checked=reviewed05;$('review05').disabled=!last05.valid;
+ $('review13').checked=reviewed13;$('review13').disabled=!last13.valid;
+ setStatus('p05',last05,reviewed05);setStatus('p13',last13,reviewed13);
+ updateMiniScore();
+ if(adviceOpen)renderAdvice();
+}
+
+function showConditional(prefix){
+ const surgery=val(prefix+'_surgery');
+ const duration=(surgery==='Outra cirurgia'||(prefix==='p13'&&surgery==='Artroscopia'));
+ $(prefix+'_duration_wrap').classList.toggle('show',duration);
+ $(prefix+'_prosthesis_wrap').classList.toggle('show',surgery==='Prótese quadril/joelho');
+ if(prefix==='p13'){
+  const show45=duration&&num('p13_duration')===45;
+  $('p13_exact45_wrap').classList.toggle('show',show45);
+ }
+}
+let activeModel='2005';
+let adviceModel='2005';
+let adviceOpen=false;
+const adviceContext={
+ '2005':{profile:'',vte:'',bleed:'',plastic:'',renal:'',neuraxial:'',heparin:''},
+ '2013':{profile:'',vte:'',bleed:'',plastic:'',renal:'',neuraxial:'',heparin:''}
+};
+
+function updateMiniScore(){
+ const model=activeModel;
+ const result=model==='2005'?last05:last13;
+ $('miniLabel').textContent='Caprini '+model;
+ $('miniScore').textContent=result.valid?`${result.points} pontos`:'— pontos';
+}
+function optionList(id,label,options,value,hint=''){
+ const opts=['<option value="">Selecione</option>',...options.map(v=>`<option value="${v}" ${value===v?'selected':''}>${v}</option>`)].join('');
+ return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-context-field="${id.split('_').pop()}">${opts}</select>${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+}
+function renderAdviceContext(model){
+ const c=adviceContext[model],p='ctx'+model+'_';
+ const profiles=['Cirurgia plástica','Cirurgia geral/abdominopélvica','Câncer abdominopélvico maior','Outra especialidade'];
+ const vtes=['Sem suspeita atual','Suspeita atual','TEV confirmado'];
+ const bleeds=['Baixo','Alto'];
+ const html=`
+  <div class="modal-section-title">Contexto clínico e cirúrgico</div>
+  <div class="context-grid">
+   ${optionList(p+'profile','Perfil cirúrgico',profiles,c.profile)}
+   ${optionList(p+'vte','Situação de TEV atual',vtes,c.vte,'Suspeita ou TEV confirmado exige investigação/tratamento específico; o escore não substitui essa avaliação.')}
+   ${optionList(p+'bleed','Risco de sangramento',bleeds,c.bleed)}
+   ${model==='2005'&&c.profile==='Cirurgia plástica'?optionList(p+'plastic','Risco adicional em cirurgia plástica',['Sem fator adicional','Fator adicional relevante','Alto ou persistente'],c.plastic,'Considere fatores do procedimento e da recuperação, mobilidade prevista e persistência do risco.'):''}
+   ${optionList(p+'renal','Função renal para HBPM', ['Preservada','Ajuste necessário','Pendente'],c.renal)}
+   ${optionList(p+'neuraxial','Anestesia neuraxial',['Sem neuroeixo','Raqui/peridural','Pendente'],c.neuraxial)}
+   ${optionList(p+'heparin','HIT, contraindicação à heparina ou anticoagulação vigente',['Não','Sim'],c.heparin,'“Sim” exige plano individual; não aplicar automaticamente a recomendação de heparina.')}
+  </div>
+  <div class="hint" style="margin-top:10px">Os dados do contexto ficam apenas nesta página durante a avaliação e não são enviados a servidor.</div>`;
+ $('adviceContext').innerHTML=html;
+}
+function collectAdviceContext(){
+ if(!adviceOpen)return;
+ const p='ctx'+adviceModel+'_';
+ ['profile','vte','bleed','plastic','renal','neuraxial','heparin'].forEach(k=>{
+  const el=$(p+k); if(el)adviceContext[adviceModel][k]=el.value;
+ });
+}
+function adviceWarning(title,message,scoreText='',danger=false){
+ return {title,category:'Dados ou contexto incompletos',summary:scoreText,strategy:message,duration:'',dosing:'',timing:'',warning:true,danger,needsDrug:false};
+}
+function buildAdvice05(){
+ const c=adviceContext['2005'],r=last05,score=r.points;
+ const scoreText=r.valid?`Caprini 2005: ${score} ponto(s)${reviewed05?' · revisão confirmada':' · revisão não confirmada'}`:'Caprini 2005: dados pendentes ou inválidos';
+ if(!c.vte)return adviceWarning('Complete o contexto clínico','Informe a situação atual de TEV.',scoreText);
+ if(c.vte==='Suspeita atual')return adviceWarning('Suspeita atual de TEV','Investigue TEV antes de cirurgia eletiva. Não use esta tabela de profilaxia para substituir a investigação diagnóstica.',scoreText,true);
+ if(c.vte==='TEV confirmado')return adviceWarning('TEV confirmado','Defina o tratamento do TEV e o planejamento perioperatório individual. Reavalie/repactue cirurgia eletiva conforme o caso; o escore de profilaxia não substitui tratamento de TEV estabelecido.',scoreText,true);
+ if(!c.profile)return adviceWarning('Selecione o perfil cirúrgico','O algoritmo da planilha depende do perfil cirúrgico.',scoreText);
+ if(c.profile==='Outra especialidade')return {title:'Conduta conforme protocolo da especialidade',category:'Fora dos perfis automatizados da planilha',summary:scoreText,strategy:'Use o protocolo da especialidade e o escore apropriado ao procedimento. A planilha não automatiza a recomendação para este perfil.',duration:'Defina a duração conforme o procedimento e o protocolo institucional.',dosing:'Não definido automaticamente.',timing:'Defina conforme o procedimento, hemostasia e anestesia.',needsDrug:false};
+ if(!r.valid||!reviewed05)return adviceWarning('Escore Caprini 2005 não liberado','Complete os campos essenciais, corrija eventuais dados inválidos e confirme “Revisei todos os fatores do Caprini 2005”.',scoreText);
+ if(!c.bleed)return adviceWarning('Classifique o risco hemorrágico','Informe se o risco de sangramento é baixo ou alto.',scoreText);
+ if(c.bleed==='Alto')return {title:'Risco hemorrágico alto',category:'Priorizar prevenção mecânica',summary:scoreText,strategy:'Priorize compressão pneumática intermitente (CPI), quando apropriada, e deambulação conforme tolerância. Reavalie após controle do risco hemorrágico antes de iniciar profilaxia farmacológica.',duration:'Mantenha a CPI enquanto houver redução significativa da mobilidade; reavalie diariamente.',dosing:'Adie/individualize a profilaxia farmacológica até que o risco hemorrágico seja aceitável.',timing:'Reavalie hemostasia e momento seguro com a equipe cirúrgica/anestésica.',needsDrug:false};
+ const consider28Days=score>=9&&c.heparin==='Não';
+ if(c.profile==='Cirurgia plástica'){
+  if(!c.plastic)return adviceWarning('Classifique o risco adicional em cirurgia plástica','Selecione o risco adicional do procedimento e da recuperação.',scoreText);
+  if(c.plastic==='Alto ou persistente'||score>=7){
+   const a={title:'Cirurgia plástica · escore ≥7 ou risco alto/persistente',category:'Maior risco trombótico',summary:scoreText,strategy:'Considere HBPM pós-operatória associada à CPI, quando apropriada, e deambulação precoce, após ponderar o risco de hematoma e a hemostasia.',duration:'Se indicada, individualize entre 7 e 30 dias. Considere extensão se os fatores de risco permanecerem elevados.',needsDrug:true};
+   if(consider28Days)a.extendedDuration='Consideração adicional para Caprini ≥9: considerar HBPM por 28 dias no pós-operatório, desde que haja hemostasia adequada e risco hemorrágico aceitável.';
+   return completeDrugAdvice(a,c,'2005');
+  }
+  if(c.plastic==='Fator adicional relevante'||score>=5){
+   const a={title:'Cirurgia plástica · escore 5–6 ou fator adicional relevante',category:'Risco intermediário/alto no algoritmo da planilha',summary:scoreText,strategy:'CPI e deambulação precoce. Considere HBPM pós-operatória após ponderar o risco de hematoma e a hemostasia.',duration:'Se indicada, considere 7 dias como esquema inicial. Reavalie se persistirem fatores de risco.',needsDrug:true};
+   return completeDrugAdvice(a,c,'2005');
+  }
+  return {title:'Cirurgia plástica · medidas mecânicas',category:'Menor estrato no algoritmo da planilha',summary:scoreText,strategy:'CPI no perioperatório, quando apropriada, e deambulação precoce.',duration:'Mantenha a CPI durante a redução significativa da mobilidade. Reavalie se o risco mudar.',dosing:'Não indicada automaticamente nesta faixa pelo algoritmo da planilha.',timing:'CPI perioperatória quando apropriada.',needsDrug:false};
+ }
+ if(score===0)return {title:'Cirurgia geral · Caprini 0',category:'Muito baixo risco no algoritmo da planilha',summary:scoreText,strategy:'Deambulação precoce.',duration:'Desde a recuperação, conforme tolerância.',dosing:'Não indicada automaticamente pela regra da planilha.',timing:'Mobilização tão logo seja clinicamente possível.',needsDrug:false};
+ if(score<=2)return {title:'Cirurgia geral · Caprini 1–2',category:'Baixo risco no algoritmo da planilha',summary:scoreText,strategy:'CPI quando apropriada e deambulação precoce.',duration:'Mantenha a CPI durante a redução significativa da mobilidade.',dosing:'Não indicada automaticamente pela regra da planilha.',timing:'CPI no perioperatório, quando apropriada.',needsDrug:false};
+ if(score<=4){
+  const a={title:'Cirurgia geral · Caprini 3–4',category:'Risco moderado no algoritmo da planilha',summary:scoreText,strategy:'CPI ou profilaxia farmacológica (HBPM ou HNF), conforme o risco hemorrágico e o risco do procedimento.',duration:'Se usar fármaco e o procedimento abdominal preencher os critérios do NICE, use pelo menos 7 dias. Nos demais casos, siga o protocolo cirúrgico.',needsDrug:true};
+  return completeDrugAdvice(a,c,'2005');
+ }
+ if(c.profile==='Câncer abdominopélvico maior'){
+  const a={title:'Cirurgia oncológica abdominopélvica maior · Caprini ≥5',category:'Alto risco no algoritmo da planilha',summary:scoreText,strategy:'HBPM em dose profilática associada à CPI, quando apropriada, e deambulação precoce, desde que o risco hemorrágico permita.',duration:'28 dias de profilaxia farmacológica após cirurgia abdominal ou pélvica oncológica de alto risco.',needsDrug:true};
+  return completeDrugAdvice(a,c,'2005');
+ }
+ const a={title:'Cirurgia geral · Caprini ≥5',category:'Alto risco no algoritmo da planilha',summary:scoreText,strategy:'HBPM ou HNF em dose profilática. Associe CPI quando apropriada e oriente deambulação precoce.',duration:'Para cirurgia abdominal elegível pelo NICE, pelo menos 7 dias se o risco de TEV superar o de sangramento. Nos demais casos, siga o protocolo cirúrgico.',needsDrug:true};
+ if(consider28Days)a.extendedDuration='Consideração adicional para Caprini ≥9: considerar HBPM por até 28 dias após cirurgia abdominopélvica de grande porte, quando houver alto risco de TEV e risco hemorrágico aceitável.';
+ return completeDrugAdvice(a,c,'2005');
+}
+function buildAdvice13(){
+ const c=adviceContext['2013'],r=last13,score=r.points;
+ const scoreText=r.valid?`Caprini 2013: ${score} ponto(s)${reviewed13?' · revisão confirmada':' · revisão não confirmada'}`:'Caprini 2013: dados pendentes ou inválidos';
+ if(!c.vte)return adviceWarning('Complete o contexto clínico','Informe a situação atual de TEV.',scoreText);
+ if(c.vte==='Suspeita atual')return adviceWarning('Suspeita atual de TEV','Investigue TEV antes de cirurgia eletiva. Esta avaliação de profilaxia não substitui investigação diagnóstica.',scoreText,true);
+ if(c.vte==='TEV confirmado')return adviceWarning('TEV confirmado','Defina o tratamento do TEV e o planejamento perioperatório individual. O escore de profilaxia não substitui tratamento de TEV estabelecido.',scoreText,true);
+ if(!c.profile)return adviceWarning('Selecione o perfil cirúrgico','Informe o perfil cirúrgico para contextualizar a orientação.',scoreText);
+ if(!r.valid||!reviewed13)return adviceWarning('Escore Caprini 2013 não liberado','Complete os campos essenciais, corrija eventuais dados inválidos e confirme “Revisei todos os fatores do Caprini 2013”.',scoreText);
+ if(!c.bleed)return adviceWarning('Classifique o risco hemorrágico','Informe se o risco de sangramento é baixo ou alto.',scoreText);
+ if(c.bleed==='Alto')return {title:'Risco hemorrágico alto',category:'Priorizar prevenção mecânica',summary:scoreText,strategy:'Priorize CPI, quando apropriada, e mobilização precoce conforme tolerância. Reavalie o risco hemorrágico; inicie profilaxia farmacológica apenas quando a hemostasia e o balanço risco-benefício permitirem.',duration:'Mantenha a CPI enquanto persistir redução significativa da mobilidade e reavalie diariamente.',dosing:'Não iniciar automaticamente enquanto o risco hemorrágico permanecer alto.',timing:'Defina o momento com a equipe cirúrgica/anestésica após reavaliação da hemostasia.',needsDrug:false};
+ let a;
+ if(score<=1){
+  a={title:'Caprini 2013 · baixo risco (0–1)',category:'Baixo risco',summary:scoreText,strategy:'Deambulação precoce é geralmente suficiente. Em regra, não se indica profilaxia farmacológica ou mecânica de rotina apenas pelo escore; considere o procedimento, a imobilidade e fatores adicionais não capturados.',duration:'Mobilização desde a recuperação e reavaliação se houver mudança clínica.',dosing:'Não indicada de rotina apenas pelo escore.',timing:'Deambulação assim que clinicamente possível.',needsDrug:false};
+ }else if(score===2){
+  a={title:'Caprini 2013 · risco moderado (2)',category:'Risco moderado',summary:scoreText,strategy:'Considere profilaxia mecânica (preferencialmente CPI quando disponível) ou profilaxia farmacológica, conforme o procedimento, mobilidade, fatores clínicos adicionais e risco hemorrágico. O escore isolado não impõe anticoagulação automática.',duration:'Durante o período de mobilidade reduzida ou internação, conforme a estratégia escolhida.',dosing:'Somente se a avaliação clínica indicar profilaxia farmacológica: HBPM ou HNF em dose profilática conforme protocolo institucional.',needsDrug:true};
+ }else if(score<=4){
+  a={title:'Caprini 2013 · alto risco (3–4)',category:'Alto risco',summary:scoreText,strategy:'Recomenda-se profilaxia farmacológica durante a internação, desde que o risco hemorrágico permita. Associe método mecânico quando apropriado e oriente deambulação precoce.',duration:'Durante a internação/período de risco, com reavaliação conforme mobilidade e evolução clínica.',dosing:'HBPM ou HNF em dose profilática conforme protocolo institucional, peso e função renal.',needsDrug:true};
+ }else{
+  a={title:'Caprini 2013 · risco muito alto (≥5)',category:'Risco muito alto',summary:scoreText,strategy:'Em geral, utilizar profilaxia farmacológica associada à CPI, quando apropriada, além de deambulação precoce. Reavalie diariamente risco hemorrágico, mobilidade e persistência dos fatores de risco.',duration:c.profile==='Câncer abdominopélvico maior'?'Em cirurgia oncológica abdominal/pélvica maior com fatores de alto risco, considere extensão por até 28 dias conforme diretriz oncológica e balanço individual. Nos demais casos, considere 7–10 dias; em escores >8, pode-se avaliar extensão de até 30 dias em casos selecionados.':'Considere profilaxia estendida após a alta (frequentemente 7–10 dias); em escores >8, pode ser considerada extensão de até 30 dias em casos selecionados, conforme procedimento e risco individual.',dosing:'HBPM ou HNF em dose profilática conforme protocolo institucional, peso e função renal.',needsDrug:true};
+ }
+ return completeDrugAdvice(a,c,'2013');
+}
+function completeDrugAdvice(a,c,model){
+ let dosing=a.dosing||'';
+ let timing='';
+ if(c.heparin==='Sim'){
+  dosing='Não aplicar automaticamente heparina. Verifique HIT, contraindicação ou anticoagulação vigente e defina alternativa/plano anticoagulante com a equipe.';
+ }else if(c.heparin!=='Não'){
+  dosing='Confirme ausência de HIT, contraindicação à heparina e anticoagulação terapêutica antes de escolher o fármaco.';
+ }else if(c.renal==='Ajuste necessário'){
+  dosing='Individualize fármaco e dose conforme função renal, peso e protocolo institucional.';
+ }else if(c.renal!=='Preservada'){
+  dosing='Confirme a função renal antes de definir fármaco e dose.';
+ }else if(model==='2005'){
+  dosing='Se optar por enoxaparina e peso/função renal permitirem, 40 mg SC a cada 24 h é um esquema profilático usual; confirme dose conforme protocolo e paciente.';
+ }else{
+  dosing='HBPM ou HNF em dose profilática conforme protocolo institucional; ajuste conforme peso, função renal e procedimento. O Caprini 2013 não define dose farmacológica.';
+ }
+ if(c.heparin==='Não'&&c.renal==='Preservada'){
+  if(c.neuraxial==='Raqui/peridural')timing='Coordene com anestesiologia e siga a diretriz ASRA vigente. Para HBPM profilática diária, em geral aguardar pelo menos 12 h após punção/colocação do cateter; planeje também retirada e manejo do cateter.';
+  else if(c.neuraxial!=='Sem neuroeixo')timing='Defina o plano anestésico antes de programar a primeira dose.';
+  else if(model==='2005'&&c.profile==='Cirurgia plástica')timing='Na cirurgia plástica, a planilha sugere considerar enoxaparina por volta de 12 h após a cirurgia, desde que haja hemostasia adequada.';
+  else timing='Siga o protocolo cirúrgico e avalie hemostasia antes da primeira dose.';
+ }else if(c.neuraxial==='Raqui/peridural'){
+  timing='O momento da profilaxia deve ser definido com anestesiologia, considerando função renal, fármaco e manejo do cateter neuraxial.';
+ }else if(c.neuraxial!=='Sem neuroeixo'){
+  timing='Confirme o plano anestésico antes de programar a primeira dose.';
+ }
+ a.dosing=dosing;
+ a.timing=timing;
+ if(c.heparin==='Sim')a.strategy+=' A profilaxia farmacológica exige plano alternativo/individual; mantenha CPI se apropriada.';
+ if(c.renal==='Ajuste necessário'||c.renal==='Pendente')a.strategy+=' Não fixe dose até revisar função renal e peso.';
+ return a;
+}
+function renderAdvice(){
+ if(!adviceOpen)return;
+ collectAdviceContext();
+ const result=$('adviceResult');result.replaceChildren();
+ const model=adviceModel;
+ const data=model==='2005'?buildAdvice05():buildAdvice13();
+ const intro=document.createElement('div');intro.className='result-intro';
+ const kicker=document.createElement('div');kicker.className='kicker';kicker.textContent=data.category||'Orientação de profilaxia';
+ const title=document.createElement('h3');title.textContent=data.title;
+ const summary=document.createElement('p');summary.textContent=data.summary||'';
+ intro.append(kicker,title,summary);result.append(intro);
+ if(data.warning){const alert=document.createElement('div');alert.className='alert '+(data.danger?'danger':'warn');alert.textContent=data.strategy;result.append(alert);return;}
+ if(data.title.includes('Suspeita')||data.title.includes('confirmado')){const alert=document.createElement('div');alert.className='alert danger';alert.textContent=data.strategy;result.append(alert);return;}
+ const grid=document.createElement('div');grid.className='result-list';
+ const rows=[['Estratégia',data.strategy,'']];
+ if(data.extendedDuration)rows.push(['Consideração adicional · Caprini ≥9',data.extendedDuration,'additional']);
+ rows.push(['Duração / orientação padrão',data.duration,''],['Esquema farmacológico, se indicado',data.dosing,''],['Momento da primeira dose',data.timing,'']);
+ rows.forEach(([label,value,kind])=>{
+  const item=document.createElement('div');item.className='result-item full'+(value?'':' empty')+(kind?' '+kind:'');
+  const l=document.createElement('div');l.className='rlabel';l.textContent=label;
+  const v=document.createElement('div');v.className='rvalue';v.textContent=value||'Não aplicável / não definido por esta regra.';
+  item.append(l,v);grid.append(item);
+ });
+ if(data.needsDrug&&adviceContext[model].heparin!=='Não'){
+  const alert=document.createElement('div');alert.className='alert warn';alert.style.marginTop='12px';alert.textContent='Antes de prescrever, confirme contraindicações, HIT, anticoagulação terapêutica, peso, função renal, hemostasia e plano neuraxial. O escore não seleciona sozinho o fármaco nem a dose.';result.append(grid,alert);
+ }else result.append(grid);
+ if(model==='2013'){
+  const note=document.createElement('p');note.className='result-note';
+  note.textContent='Nota de interpretação: o Caprini 2013 é um modelo de estratificação de risco; as recomendações de profilaxia são uma síntese para apoio à decisão e devem ser adaptadas ao tipo de cirurgia e ao protocolo institucional. A classificação 0–1 / 2 / 3–4 / ≥5 é distinta da matriz operacional específica da sua planilha para o Caprini 2005.';
+  result.append(note);
+ }
+}
+function openAdvice(model){
+ adviceModel=model;
+ adviceOpen=true;
+ $('adviceTitle').textContent='Orientações de profilaxia · Caprini '+model;
+ $('adviceSubtitle').textContent=model==='2005'?'Conduta conforme a matriz Caprini 2005 da planilha, após contextualização clínica.':'Conduta conforme as categorias de risco do Caprini 2013 e o contexto clínico.';
+ $('adviceKicker').textContent='Avaliação individualizada';
+ renderAdviceContext(model);
+ $('adviceModal').hidden=false;
+ document.body.style.overflow='hidden';
+ renderAdvice();
+ $('closeAdvice').focus();
+}
+function closeAdvice(){
+ collectAdviceContext();
+ adviceOpen=false;
+ $('adviceModal').hidden=true;
+ document.body.style.overflow='';
+}
+function getAdviceSummary(){
+ const data=adviceModel==='2005'?buildAdvice05():buildAdvice13();
+ const c=adviceContext[adviceModel];
+ return [
+  'AVALIAÇÃO DE RISCO TROMBOEMBÓLICO',
+  'Modelo: Caprini '+adviceModel,
+  data.summary||'',
+  'Categoria: '+(data.category||''),
+  'Contexto: '+(c.profile||'não informado')+'; TEV: '+(c.vte||'não informado')+'; sangramento: '+(c.bleed||'não informado'),
+  'Estratégia: '+(data.strategy||''),
+  data.extendedDuration?'Consideração adicional · Caprini ≥9: '+data.extendedDuration:null,
+  'Duração / orientação padrão: '+(data.duration||'não definida'),
+  'Esquema: '+(data.dosing||'não definido'),
+  'Momento: '+(data.timing||'não definido'),
+  '',
+  'Ferramenta de apoio à decisão; avaliar fatores clínicos, hemostasia e protocolo institucional.'
+ ].filter(line=>line!==null).join('\n');
+}
+function activeTab(name){
+ activeModel=name;
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+ updateMiniScore();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>activeTab(t.dataset.tab)));
+
+document.querySelectorAll('.open-advice').forEach(btn=>btn.addEventListener('click',()=>openAdvice(btn.dataset.model)));
+$('mobileAdvice').addEventListener('click',()=>openAdvice(activeModel));
+$('closeAdvice').addEventListener('click',closeAdvice);
+$('closeAdviceBottom').addEventListener('click',closeAdvice);
+$('adviceModal').addEventListener('click',e=>{if(e.target===$('adviceModal'))closeAdvice()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&adviceOpen)closeAdvice()});
+$('adviceContext').addEventListener('input',()=>{collectAdviceContext();renderAdvice()});
+$('adviceContext').addEventListener('change',e=>{collectAdviceContext();if(e.target.id==='ctx'+adviceModel+'_profile')renderAdviceContext(adviceModel);renderAdvice()});
+
+function resetPrefix(prefix){
+ document.querySelectorAll(`#view-${prefix} input, #view-${prefix} select`).forEach(el=>{
+  if(el.type==='checkbox')el.checked=(el.dataset.binaryValue==='Não');
+  else if(el.tagName==='SELECT')el.value='';
+  else if(el.id.endsWith('_prosthesis'))el.value='0';
+  else if(el.id.startsWith('p13_')&&(el.id.includes('lungCount')||el.id.includes('malignancyCount')||el.id.includes('priorVteCount')||el.id.includes('hereditaryCount')))el.value='0';
+  else el.value='';
+ });
+ if(prefix==='2005'){reviewed05=false;adviceContext['2005']={profile:'',vte:'',bleed:'',plastic:'',renal:'',neuraxial:'',heparin:''};}
+ else {reviewed13=false;adviceContext['2013']={profile:'',vte:'',bleed:'',plastic:'',renal:'',neuraxial:'',heparin:''};}
+ if(adviceOpen&&adviceModel===prefix){renderAdviceContext(prefix);renderAdvice();}
+}
+function resetAll(){
+ if(!window.confirm('Iniciar uma nova avaliação? Todas as respostas desta página serão apagadas.'))return;
+ resetPrefix('2005');resetPrefix('2013');closeAdvice();
+ updateAll();activeTab('2005');
+}
+$('resetBtn').addEventListener('click',resetAll);
+$('clear05').addEventListener('click',()=>{if(confirm('Limpar as respostas do Caprini 2005?')){resetPrefix('2005');updateAll()}});
+$('clear13').addEventListener('click',()=>{if(confirm('Limpar as respostas do Caprini 2013?')){resetPrefix('2013');updateAll()}});
+function localDate(){return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short'}).format(new Date())}
+function askPatientName(){return window.prompt('Nome do paciente para constar na impressão (opcional):','')}
+function completedAssessments(){
+ // Considera preenchida a avaliação com campos essenciais válidos e revisão confirmada.
+ // Assim, uma versão isolada imprime sozinha; se ambas estiverem completas, imprime ambas.
+ const completed=[];
+ if(last05.valid === true && reviewed05 === true) completed.push('2005');
+ if(last13.valid === true && reviewed13 === true) completed.push('2013');
+ return completed;
+}
+function clearPrintMode(){
+ document.body.classList.remove('printing','print-2005','print-2013','print-with-advice');
+ document.body.style.overflow=adviceOpen?'hidden':'';
+}
+window.addEventListener('afterprint',clearPrintMode);
+function startPrint(name=''){
+ const completed=completedAssessments();
+ if(completed.length===0){
+  const hasValid05=last05.valid,hasValid13=last13.valid;
+  const msg=(hasValid05||hasValid13)
+   ?'Antes de imprimir, confirme a caixa “Revisei todos os fatores” na avaliação que deseja incluir.'
+   :'Preencha os campos essenciais de pelo menos uma versão do Caprini e corrija os dados pendentes ou inválidos antes de imprimir.';
+  window.alert(msg);return;
+ }
+ $('pagePrintName').textContent=(name||'').trim()||'Não informado';
+ $('pagePrintDate').textContent=localDate();
+ $('modalPrintName').textContent=(name||'').trim()||'Não informado';
+ $('modalPrintDate').textContent=localDate();
+ document.body.classList.remove('printing','print-2005','print-2013','print-with-advice');
+ document.body.classList.add('printing',...completed.map(model=>'print-'+model));
+ // A orientação aberta é impressa depois das avaliações, nunca como camada sobreposta.
+ if(adviceOpen && completed.includes(adviceModel)) {
+  document.body.classList.add('print-with-advice');
+ }
+ window.requestAnimationFrame(()=>window.print());
+}
+$('printBtn').addEventListener('click',()=>{
+ const name=askPatientName();if(name===null)return;
+ startPrint(name);
+});
+$('printAdvice').addEventListener('click',()=>{
+ startPrint(($('patientName').value||'').trim());
+});
+$('copyAdvice').addEventListener('click',async()=>{
+ const text=getAdviceSummary();
+ try{await navigator.clipboard.writeText(text);$('copyAdvice').textContent='Orientação copiada';setTimeout(()=>$('copyAdvice').textContent='Copiar orientação',1800)}
+ catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();$('copyAdvice').textContent='Orientação copiada';setTimeout(()=>$('copyAdvice').textContent='Copiar orientação',1800)}
+});
+$('review05').addEventListener('change',e=>{reviewed05=e.target.checked;updateAll()});
+$('review13').addEventListener('change',e=>{reviewed13=e.target.checked;updateAll()});
+
+const allInputs=document.querySelectorAll('#view-2005 input, #view-2005 select, #view-2013 input, #view-2013 select');
+document.querySelectorAll('.binary-choice input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{
+ const group=cb.closest('.binary-choice');
+ if(cb.checked)group.querySelectorAll('input[type=checkbox]').forEach(other=>{if(other!==cb)other.checked=false});
+ const prefix=group.id.startsWith('p05_')?'p05':'p13';
+ if(prefix==='p05')reviewed05=false;else reviewed13=false;
+ updateAll();
+}));
+allInputs.forEach(el=>{
+ if(el.id==='review05'||el.id==='review13')return;
+ el.addEventListener('input',()=>{
+  if(el.id.startsWith('p05_')){reviewed05=false;showConditional('p05')}
+  if(el.id.startsWith('p13_')){reviewed13=false;showConditional('p13')}
+  updateAll();
+ });
+ el.addEventListener('change',()=>{
+  if(el.id.startsWith('p05_')){reviewed05=false;showConditional('p05')}
+  if(el.id.startsWith('p13_')){reviewed13=false;showConditional('p13')}
+  updateAll();
+ });
+});
+
+// Inicialização.
+showConditional('p05');showConditional('p13');updateAll();
+</script>
+</body>
+</html>
