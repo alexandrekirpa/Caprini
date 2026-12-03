@@ -65,11 +65,16 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
 .factor-group[open] summary:after{content:'−'}
 .group-count{color:#71817c;font-size:10px;font-weight:650}
 .factor-list{padding:0 14px}
-.factor{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eef2f0}
+.factor{display:grid;grid-template-columns:minmax(0,1fr) 156px 44px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eef2f0}
 .factor:first-child{border-top:0}
 .factor-title{font-weight:700;font-size:12px;line-height:1.35}
 .factor-note{color:var(--muted);font-size:10px;line-height:1.35;margin-top:4px}
-.factor select,.factor input{height:38px;font-size:12px;padding:0 8px}
+ .factor select,.factor input{height:38px;font-size:12px;padding:0 8px}
+.binary-choice{display:flex;gap:5px;justify-content:flex-end;align-items:center}
+.binary-option{display:inline-flex;align-items:center;gap:4px;border:1px solid #d5e0dc;border-radius:9px;padding:7px 8px;background:#fff;color:#61736d;font-size:11px;font-weight:750;cursor:pointer;min-height:36px}
+.binary-option input{width:15px;height:15px;margin:0;accent-color:var(--brand)}
+.binary-option:has(input:checked){background:#e6f3ed;border-color:#91b9a7;color:#205d49}
+.print-meta{display:none}
 .point{justify-self:end;color:#74837e;background:#f0f3f1;border-radius:8px;min-width:37px;text-align:center;padding:6px 5px;font-size:11px;font-weight:850}.point.active{color:#276747;background:#e2f3e9}
 .review-box{padding:14px 16px;border:1px solid #d6e3de;border-radius:14px;background:#f6faf8;display:flex;gap:12px;align-items:flex-start}
 .review-box input{width:19px;height:19px;accent-color:var(--brand);margin:1px 0 0}
@@ -102,10 +107,10 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
 .footer{text-align:center;color:#82918b;font-size:10px;padding:14px 0 0}
 .mobile-sticky{display:none}
 @media(max-width:640px){
-  .app{padding:0 12px 100px}.topbar{margin:0 -12px 13px;padding:17px 15px 16px;border-radius:0 0 20px 20px}.topline{align-items:flex-start}.brand strong{font-size:14px}.mark{width:34px;height:34px}.top-actions button{padding:8px 10px;font-size:10px}.topbar h1{margin-top:19px;font-size:27px}.topbar p{font-size:12px}.notice{font-size:11px;padding:11px 12px}.tabs{top:4px;gap:4px;padding:4px}.tab{font-size:11px;padding:9px 3px;min-height:42px}.card{border-radius:15px}.card-head{padding:15px 15px 12px}.card-body{padding:15px}.grid,.plan-grid{grid-template-columns:1fr;gap:11px}.plan-grid .field.full{grid-column:auto}.score-banner{padding:14px 15px}.score-banner .score{font-size:33px}.factor{grid-template-columns:minmax(0,1fr) 108px 38px;gap:7px;padding:11px 0}.factor-title{font-size:11px}.factor-note{font-size:9px}.factor select,.factor input{font-size:11px;height:37px}.point{font-size:10px;min-width:34px}.factor-list{padding:0 11px}.factor-group summary{padding:12px;font-size:12px}.result-list{grid-template-columns:1fr}.result-item.full{grid-column:auto}.top-actions{gap:5px}.mobile-sticky{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:10px}.mobile-sticky .mini-score{font-size:11px;color:#61736d;font-weight:700}.mobile-sticky .mini-score strong{display:block;color:var(--brand);font-size:17px}.mobile-sticky .btn{min-height:40px;padding:9px 13px}.review-box{padding:12px}
+  .app{padding:0 12px 100px}.topbar{margin:0 -12px 13px;padding:17px 15px 16px;border-radius:0 0 20px 20px}.topline{align-items:flex-start}.brand strong{font-size:14px}.mark{width:34px;height:34px}.top-actions button{padding:8px 10px;font-size:10px}.topbar h1{margin-top:19px;font-size:27px}.topbar p{font-size:12px}.notice{font-size:11px;padding:11px 12px}.tabs{top:4px;gap:4px;padding:4px}.tab{font-size:11px;padding:9px 3px;min-height:42px}.card{border-radius:15px}.card-head{padding:15px 15px 12px}.card-body{padding:15px}.grid,.plan-grid{grid-template-columns:1fr;gap:11px}.plan-grid .field.full{grid-column:auto}.score-banner{padding:14px 15px}.score-banner .score{font-size:33px}.factor{grid-template-columns:minmax(0,1fr) 145px 38px;gap:7px;padding:11px 0}.factor-title{font-size:11px}.factor-note{font-size:9px}.factor select,.factor input{font-size:11px;height:37px}.point{font-size:10px;min-width:34px}.factor-list{padding:0 11px}.factor-group summary{padding:12px;font-size:12px}.result-list{grid-template-columns:1fr}.result-item.full{grid-column:auto}.top-actions{gap:5px}.mobile-sticky{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:10px}.mobile-sticky .mini-score{font-size:11px;color:#61736d;font-weight:700}.mobile-sticky .mini-score strong{display:block;color:var(--brand);font-size:17px}.mobile-sticky .btn{min-height:40px;padding:9px 13px}.review-box{padding:12px}
 }
 @media print{
-  body{background:#fff}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #164b46;border-radius:0;padding:10px 0}.topbar p,.brand small{color:#555}.top-actions,.tabs,.mobile-sticky,.action-row,.notice{display:none!important}.view{display:block!important;break-inside:avoid}.card,.score-banner{box-shadow:none;break-inside:avoid}.factor-group{break-inside:avoid}.factor-group:not([open]) .factor-list{display:block}.factor-group summary:after{display:none}.disclaimer{color:#333}.app{max-width:none;padding:0}.topbar h1{margin-top:8px}
+  body{background:#fff}.print-meta{display:block;margin:8px 0 14px;padding:10px 12px;border:1px solid #bbb;font-size:12px}.print-meta strong{margin-right:5px}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #164b46;border-radius:0;padding:10px 0}.topbar p,.brand small{color:#555}.top-actions,.tabs,.mobile-sticky,.action-row,.notice{display:none!important}.view{display:block!important;break-inside:avoid}.card,.score-banner{box-shadow:none;break-inside:avoid}.factor-group{break-inside:avoid}.factor-group:not([open]) .factor-list{display:block}.factor-group summary:after{display:none}.disclaimer{color:#333}.app{max-width:none;padding:0}.topbar h1{margin-top:8px}
 }
 
 .modal[hidden]{display:none!important}
@@ -136,7 +141,7 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
  body.print-advice>#adviceModal{position:static;display:block!important;background:#fff;padding:0}
  body.print-advice .modal-card{width:100%;max-height:none;overflow:visible;box-shadow:none;border-radius:0}
  body.print-advice .modal-head{position:static;border-bottom:2px solid #164b46}
- body.print-advice .modal-close,body.print-advice .modal-actions{display:none!important}
+ body.print-advice .modal-close,body.print-advice .modal-actions,body.print-advice .patient-name-field{display:none!important}
  body.print-advice .modal-content{padding:12px 0}
 }
 
@@ -156,6 +161,7 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
     <p>Duas versões independentes · Apoio à decisão de profilaxia</p>
   </header>
 
+  <div class="print-meta" id="pagePrintMeta"><strong>Paciente:</strong><span id="pagePrintName">Não informado</span><br><strong>Data da avaliação:</strong><span id="pagePrintDate"></span></div>
   <div class="notice"><strong>Privacidade:</strong> os cálculos são realizados localmente neste dispositivo. A página não envia nem grava dados do paciente em servidor.</div>
 
   <nav class="tabs" role="tablist" aria-label="Versão do escore Caprini">
@@ -233,7 +239,7 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
     </details>
   </div>
 
-  <p class="disclaimer">Ferramenta de apoio à decisão. Reproduz os critérios de pontuação da planilha fornecida. A orientação Caprini 2005 segue a matriz da planilha; a orientação Caprini 2013 usa categorias de risco publicadas e síntese de recomendações, sem substituir avaliação clínica, protocolo institucional ou julgamento médico. A indicação, dose e duração da profilaxia devem ser individualizadas, considerando risco trombótico, risco hemorrágico, peso, função renal, procedimento e anestesia.</p>
+  <p class="disclaimer"><strong>AVISO LEGAL E CLÍNICO:</strong> O autor desta calculadora não assume responsabilidade clínica ou jurídica por decisões, condutas ou desfechos decorrentes do uso desta ferramenta. Esta versão é preliminar e encontra-se em fase de testes. Todos os resultados, cálculos, critérios e informações devem ser conferidos e validados pelo profissional responsável, à luz das fontes originais, do contexto clínico, dos protocolos institucionais e do julgamento médico. A ferramenta não substitui avaliação médica nem protocolos assistenciais.</p>
   <div class="footer">Calculadora local · Não armazena dados de pacientes</div>
 </div>
 
@@ -247,6 +253,8 @@ select:disabled,input:disabled{background:#f1f5f3;color:#879690}
       <button type="button" class="modal-close" id="closeAdvice" aria-label="Fechar">×</button>
     </div>
     <div class="modal-content">
+      <div class="print-meta" id="modalPrintMeta"><strong>Paciente:</strong><span id="modalPrintName">Não informado</span><br><strong>Data da avaliação:</strong><span id="modalPrintDate"></span></div>
+      <div class="field patient-name-field"><label for="patientName">Nome do paciente (opcional, para impressão)</label><input id="patientName" type="text" maxlength="160" placeholder="Digite o nome do paciente" autocomplete="off"></div>
       <div id="adviceContext"></div>
       <div class="modal-result" id="adviceResult" aria-live="polite"></div>
       <div class="modal-actions">
@@ -358,8 +366,8 @@ function renderGroups(groups, target, prefix){
    if(item.note){const note=document.createElement('div');note.className='factor-note';note.textContent=item.note;description.append(note)}
    let control;
    if(item.type==='binary'){
-    control=document.createElement('select');control.id=prefix+'_'+item.key;control.setAttribute('aria-label',item.label);
-    [['','Não informado'],['Não','Não'],['Sim','Sim']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;control.append(o)});
+    control=document.createElement('div');control.className='binary-choice';control.id=prefix+'_'+item.key;control.dataset.binary='true';control.setAttribute('role','group');control.setAttribute('aria-label',item.label);
+    [['Sim','Sim'],['Não','Não']].forEach(([v,t])=>{const lab=document.createElement('label');lab.className='binary-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=v;cb.dataset.binaryValue=v;cb.setAttribute('aria-label',item.label+' — '+t);const span=document.createElement('span');span.textContent=t;lab.append(cb,span);control.append(lab)});
    }else{
     control=document.createElement('input');control.type='number';control.id=prefix+'_'+item.key;control.min='0';control.step='1';control.value='0';control.inputMode='numeric';control.setAttribute('aria-label',item.label);
    }
@@ -375,7 +383,7 @@ renderGroups(groups13,'factors13','p13');
 function val(id){return $(id).value}
 function num(id){const raw=val(id);if(raw==='')return null;const n=Number(raw);return Number.isFinite(n)?n:null}
 function isInt(n){return Number.isInteger(n)}
-function boolVal(prefix,key){return val(prefix+'_'+key)==='Sim'}
+function boolVal(prefix,key){const el=$(prefix+'_'+key);return !!el&&el.querySelector('input[data-binary-value="Sim"]')?.checked===true}
 function countVal(prefix,key){const n=num(prefix+'_'+key);return n===null?0:n}
 function getBase(prefix){
  const age=num(prefix+'_age'),bmi=num(prefix+'_bmi'),surgery=val(prefix+'_surgery'),mobility=val(prefix+'_mobility');
@@ -445,7 +453,7 @@ function refreshFactorPoints(prefix,groups){
  groups.flatMap(g=>g.items).forEach(it=>{
   const badge=document.querySelector(`[data-input-id="${prefix}_${it.key}"]`);if(!badge)return;
   const input=$(prefix+'_'+it.key);
-  const assigned=it.type==='binary'?(input.value==='Sim'?it.points:0):(Math.max(0,Number(input.value)||0)*it.points);
+  const assigned=it.type==='binary'?(input.querySelector('input[data-binary-value="Sim"]')?.checked?it.points:0):(Math.max(0,Number(input.value)||0)*it.points);
   badge.textContent=assigned>0?'+'+assigned:'0';badge.classList.toggle('active',assigned>0);
  });
 }
@@ -710,8 +718,18 @@ function resetAll(){
 $('resetBtn').addEventListener('click',resetAll);
 $('clear05').addEventListener('click',()=>{if(confirm('Limpar as respostas do Caprini 2005?')){resetPrefix('2005');updateAll()}});
 $('clear13').addEventListener('click',()=>{if(confirm('Limpar as respostas do Caprini 2013?')){resetPrefix('2013');updateAll()}});
-$('printBtn').addEventListener('click',()=>window.print());
-$('printAdvice').addEventListener('click',()=>{document.body.classList.add('print-advice');window.print();setTimeout(()=>document.body.classList.remove('print-advice'),500)});
+function localDate(){return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short'}).format(new Date())}
+function askPatientName(){return window.prompt('Nome do paciente para constar na impressão (opcional):','')}
+$('printBtn').addEventListener('click',()=>{
+ const name=askPatientName();if(name===null)return;
+ $('pagePrintName').textContent=name.trim()||'Não informado';$('pagePrintDate').textContent=localDate();
+ window.print();
+});
+$('printAdvice').addEventListener('click',()=>{
+ const name=($('patientName').value||'').trim();
+ $('modalPrintName').textContent=name||'Não informado';$('modalPrintDate').textContent=localDate();
+ document.body.classList.add('print-advice');window.print();setTimeout(()=>document.body.classList.remove('print-advice'),800);
+});
 $('copyAdvice').addEventListener('click',async()=>{
  const text=getAdviceSummary();
  try{await navigator.clipboard.writeText(text);$('copyAdvice').textContent='Orientação copiada';setTimeout(()=>$('copyAdvice').textContent='Copiar orientação',1800)}
@@ -721,6 +739,13 @@ $('review05').addEventListener('change',e=>{reviewed05=e.target.checked;updateAl
 $('review13').addEventListener('change',e=>{reviewed13=e.target.checked;updateAll()});
 
 const allInputs=document.querySelectorAll('#view-2005 input, #view-2005 select, #view-2013 input, #view-2013 select');
+document.querySelectorAll('.binary-choice input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{
+ const group=cb.closest('.binary-choice');
+ if(cb.checked)group.querySelectorAll('input[type=checkbox]').forEach(other=>{if(other!==cb)other.checked=false});
+ const prefix=group.id.startsWith('p05_')?'p05':'p13';
+ if(prefix==='p05')reviewed05=false;else reviewed13=false;
+ updateAll();
+}));
 allInputs.forEach(el=>{
  if(el.id==='review05'||el.id==='review13')return;
  el.addEventListener('input',()=>{
