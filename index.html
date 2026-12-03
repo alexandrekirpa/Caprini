@@ -369,7 +369,7 @@ function renderGroups(groups, target, prefix){
    let control;
    if(item.type==='binary'){
     control=document.createElement('div');control.className='binary-choice';control.id=prefix+'_'+item.key;control.dataset.binary='true';control.setAttribute('role','group');control.setAttribute('aria-label',item.label);
-    [['Sim','Sim'],['Não','Não']].forEach(([v,t])=>{const lab=document.createElement('label');lab.className='binary-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=v;cb.dataset.binaryValue=v;cb.setAttribute('aria-label',item.label+' — '+t);const span=document.createElement('span');span.textContent=t;lab.append(cb,span);control.append(lab)});
+    [['Sim','Sim'],['Não','Não']].forEach(([v,t])=>{const lab=document.createElement('label');lab.className='binary-option';const cb=document.createElement('input');cb.type='checkbox';cb.value=v;cb.dataset.binaryValue=v;cb.checked=(v==='Não');cb.setAttribute('aria-label',item.label+' — '+t);const span=document.createElement('span');span.textContent=t;lab.append(cb,span);control.append(lab)});
    }else{
     control=document.createElement('input');control.type='number';control.id=prefix+'_'+item.key;control.min='0';control.step='1';control.value='0';control.inputMode='numeric';control.setAttribute('aria-label',item.label);
    }
@@ -702,7 +702,7 @@ $('adviceContext').addEventListener('change',e=>{collectAdviceContext();if(e.tar
 
 function resetPrefix(prefix){
  document.querySelectorAll(`#view-${prefix} input, #view-${prefix} select`).forEach(el=>{
-  if(el.type==='checkbox')el.checked=false;
+  if(el.type==='checkbox')el.checked=(el.dataset.binaryValue==='Não');
   else if(el.tagName==='SELECT')el.value='';
   else if(el.id.endsWith('_prosthesis'))el.value='0';
   else if(el.id.startsWith('p13_')&&(el.id.includes('lungCount')||el.id.includes('malignancyCount')||el.id.includes('priorVteCount')||el.id.includes('hereditaryCount')))el.value='0';
